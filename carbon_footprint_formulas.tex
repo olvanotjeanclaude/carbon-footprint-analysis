@@ -1,0 +1,306 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+\title{Cloud Data Center Carbon Footprint\\Continuous Monitoring Formulas}
+\author{ISO 14040 + Real-Time Analysis}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\section{Primary Carbon Footprint Calculation}
+
+\subsection{Total Carbon Emissions Formula}
+
+The fundamental formula for calculating total carbon emissions from cloud usage:
+
+\begin{equation}
+P_{\text{VPS}} = P_{\text{host}} \times \frac{vCPU_{\text{VPS}}}{vCPU_{\text{host}}}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $P_{\text{VPS}}$ = Power consumption of the VPS (kW)
+    \item $P_{\text{host}}$ = Average power consumption of the physical host (kW)
+    \item $vCPU_{\text{VPS}}$ = Number of virtual CPUs allocated to the VPS
+    \item $vCPU_{\text{host}}$ = Total number of virtual CPUs supported by the host
+\end{itemize}
+
+\subsection{Total CO2 Equivalent Emissions}
+
+\begin{equation}
+\text{Total CO2e} = \text{Operational Emissions} + \text{Embodied Emissions}
+\end{equation}
+
+\subsection{Operational Emissions}
+
+\begin{equation}
+E_{\text{op}} = U \times CF \times \text{PUE} \times GF
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $E_{\text{op}}$ = Operational emissions (kg CO2e)
+    \item $U$ = Cloud provider service usage (compute hours, storage hours, etc.)
+    \item $CF$ = Energy conversion factors (kWh per unit of usage)
+    \item \text{PUE} = Power Usage Effectiveness (data center efficiency, typically 1.2--1.5)
+    \item $GF$ = Grid emissions factor (kg CO2e per kWh)
+\end{itemize}
+
+\section{Component-Based Calculations}
+
+\subsection{Compute (EC2/VM) Carbon Footprint}
+
+\begin{equation}
+E_{\text{compute}} = vCPU_{\text{hours}} \times CPU_{\text{power}} \times \text{Utilization} \times \text{PUE} \times GF
+\end{equation}
+
+\subsubsection{Average Watts Calculation}
+
+\begin{equation}
+W_{\text{avg}} = W_{\text{min}} + (W_{\text{max}} - W_{\text{min}}) \times U\%
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $W_{\text{avg}}$ = Average power at a given moment (watts)
+    \item $W_{\text{min}}$ = Minimum watts (idle state)
+    \item $W_{\text{max}}$ = Maximum watts (full load)
+    \item $U\%$ = CPU utilization percentage (0--100\%)
+\end{itemize}
+
+\subsection{Storage Carbon Footprint}
+
+\begin{equation}
+E_{\text{storage}} = \text{Storage}_{\text{GB-months}} \times \text{Storage Power Factor} \times \text{PUE} \times GF
+\end{equation}
+
+\subsection{Networking Carbon Footprint}
+
+\begin{equation}
+E_{\text{network}} = \text{Data Transferred}_{\text{GB}} \times \text{Network Energy Factor} \times GF
+\end{equation}
+
+\subsection{Memory Carbon Footprint}
+
+\begin{equation}
+E_{\text{memory}} = \text{Memory}_{\text{GB-hours}} \times \text{Memory Power Factor} \times \text{PUE} \times GF
+\end{equation}
+
+\section{Energy Consumption Calculations}
+
+\subsection{Total Energy Consumption}
+
+\begin{equation}
+E_{\text{total}} = E_{\text{compute}} + E_{\text{storage}} + E_{\text{network}} + E_{\text{memory}} + E_{\text{other}}
+\end{equation}
+
+\subsection{Carbon Intensity}
+
+\begin{equation}
+CI = \frac{\text{Total CO2e (kg)}}{\text{Total Energy (kWh)}}
+\end{equation}
+
+where CI is measured in kg CO2e per kWh.
+
+\section{Embodied Emissions}
+
+\subsection{Embodied Carbon from Hardware}
+
+\begin{equation}
+E_{\text{embodied}} = \text{Compute}_{\text{hours}} \times \text{Embodied Factor}_{\text{kg CO2e/hour}}
+\end{equation}
+
+The embodied factor depends on the hardware type and is amortized over the hardware lifetime (typically 4--5 years).
+
+\subsection{Embodied Factor Calculation}
+
+\begin{equation}
+\text{Embodied Factor} = \frac{\text{Total Embodied CO2e of Hardware}}{\text{Hours in Hardware Lifetime}}
+\end{equation}
+
+\section{Regional and Temporal Variations}
+
+\subsection{Location-Based Emissions}
+
+\begin{equation}
+E_{\text{location}} = E_{\text{total}} \times GF_{\text{region}}
+\end{equation}
+
+where $GF_{\text{region}}$ is the grid emissions factor specific to the data center's region.
+
+\subsection{Time-Based Emissions (Hour-by-Hour)}
+
+\begin{equation}
+E_{\text{hour}} = E \times GF_{\text{hour,region}}
+\end{equation}
+
+where $GF_{\text{hour,region}}$ accounts for hourly variations in the energy grid mix (e.g., solar, wind availability).
+
+\section{Continuous Monitoring Metrics}
+
+\subsection{Monthly Carbon Trend}
+
+\begin{equation}
+\Delta E_{\text{month}} = E_{\text{month}} - E_{\text{month-1}}
+\end{equation}
+
+Percentage change:
+\begin{equation}
+\% \Delta = \frac{\Delta E_{\text{month}}}{E_{\text{month-1}}} \times 100
+\end{equation}
+
+\subsection{Service-Level Allocation}
+
+\begin{equation}
+E_{\text{service}} = E_{\text{total}} \times \frac{\text{Service Usage}_{i}}{\sum_{j} \text{Service Usage}_{j}}
+\end{equation}
+
+\subsection{Per-Unit Carbon Intensity}
+
+For compute:
+\begin{equation}
+CI_{\text{compute}} = \frac{\text{Total Compute CO2e}}{\text{Total vCPU Hours}}
+\end{equation}
+
+For storage:
+\begin{equation}
+CI_{\text{storage}} = \frac{\text{Total Storage CO2e}}{\text{Total Storage GB-months}}
+\end{equation}
+
+\section{Scope Classification (GHG Protocol)}
+
+\subsection{Scope 1: Direct Emissions}
+
+\begin{equation}
+E_{\text{Scope1}} = \text{Fuel combustion in backup generators and facility operations}
+\end{equation}
+
+\subsection{Scope 2: Indirect Emissions (Energy)}
+
+\begin{equation}
+E_{\text{Scope2}} = E_{\text{operational}} = U \times CF \times \text{PUE} \times GF
+\end{equation}
+
+This includes both location-based and market-based approaches.
+
+\subsection{Scope 3: Indirect Emissions (Supply Chain)}
+
+\begin{equation}
+E_{\text{Scope3}} = E_{\text{embodied}} + \text{Other upstream/downstream emissions}
+\end{equation}
+
+Includes hardware manufacturing, transportation, end-of-life disposal.
+
+\section{Data Center Efficiency Metrics}
+
+\subsection{Power Usage Effectiveness (PUE)}
+
+\begin{equation}
+\text{PUE} = \frac{\text{Total Facility Power}}{\text{IT Equipment Power}}
+\end{equation}
+
+Benchmark: PUE = 1.0 (ideal, 100\% efficient), PUE = 1.67 (average), PUE < 1.2 (highly efficient)
+
+\subsection{Water Usage Effectiveness (WUE)}
+
+\begin{equation}
+\text{WUE} = \frac{\text{Annual Water Usage (liters)}}{\text{Annual IT Energy (kWh)}}
+\end{equation}
+
+\subsection{Carbon Usage Effectiveness (CUE)}
+
+\begin{equation}
+\text{CUE} = \frac{\text{Total Carbon Emissions (kg CO2e)}}{\text{Total IT Energy (kWh)}}
+\end{equation}
+
+\section{Optimization and Reduction Calculations}
+
+\subsection{Potential Savings from Service Migration}
+
+\begin{equation}
+\text{Savings}_{\%} = \frac{E_{\text{current}} - E_{\text{target}}}{E_{\text{current}}} \times 100
+\end{equation}
+
+\subsection{Impact of Using Renewable Energy}
+
+\begin{equation}
+E_{\text{green}} = E_{\text{total}} \times (1 - \text{Renewable Fraction})
+\end{equation}
+
+where Renewable Fraction is the percentage of energy from renewable sources (0--1).
+
+\subsection{Right-Sizing Carbon Reduction}
+
+\begin{equation}
+\text{Reduction} = E_{\text{unused capacity}} = \left(1 - \frac{\text{Actual Usage}}{\text{Allocated Capacity}}\right) \times E_{\text{allocated}}
+\end{equation}
+
+\section{Comparative Analysis}
+
+\subsection{Carbon Intensity Comparison Between Regions}
+
+\begin{equation}
+\text{Ratio} = \frac{CI_{\text{region A}}}{CI_{\text{region B}}}
+\end{equation}
+
+Example: If us-east-1 has CI = 0.38 kg CO2e/kWh and ap-southeast-1 has CI = 0.47 kg CO2e/kWh:
+\begin{equation}
+\text{Ratio} = \frac{0.47}{0.38} = 1.24 \text{ (23.7\% more carbon-intensive)}
+\end{equation}
+
+\subsection{Service Carbon Footprint Ranking}
+
+\begin{equation}
+\text{Rank} = \text{Sort by } E_{\text{service}} \text{ in descending order}
+\end{equation}
+
+\section{Reporting Formulas}
+
+\subsection{Total Emissions Report}
+
+\begin{equation}
+\text{Report} = 
+\begin{cases}
+E_{\text{Scope1}} + E_{\text{Scope2 LB}} + E_{\text{Scope3}} & \text{(Location-Based)} \\
+E_{\text{Scope1}} + E_{\text{Scope2 MB}} + E_{\text{Scope3}} & \text{(Market-Based)}
+\end{cases}
+\end{equation}
+
+\subsection{Year-over-Year Comparison}
+
+\begin{equation}
+\text{YoY Change} = \frac{E_{\text{year}} - E_{\text{year-1}}}{E_{\text{year-1}}} \times 100\%
+\end{equation}
+
+\section{Key Data Sources for Monitoring}
+
+\begin{itemize}
+    \item \textbf{Energy Conversion Factors:} SPECpower database, vendor specifications
+    \item \textbf{Grid Emissions Factors:} NREL, EPA eGRID, regional grid operators
+    \item \textbf{PUE Values:} Data center operator reports, industry averages
+    \item \textbf{Embodied Carbon:} LCA databases (Ecoinvent, USLCI), manufacturer data
+    \item \textbf{Cloud Usage Data:} AWS CCFT, Google Cloud Carbon Footprint, Azure Emissions Insights
+\end{itemize}
+
+\section{References}
+
+\begin{itemize}
+    \item ISO 14040:2006 -- Environmental management -- Life cycle assessment
+    \item ISO 14067:2018 -- Greenhouse gases -- Carbon footprint of products
+    \item GHG Protocol Corporate Standard
+    \item Cloud Carbon Footprint Methodology
+    \item AWS Customer Carbon Footprint Tool Documentation
+    \item Google Cloud Carbon Footprint Methodology
+    \item Microsoft Azure Emissions Insights
+\end{itemize}
+
+\end{document}
